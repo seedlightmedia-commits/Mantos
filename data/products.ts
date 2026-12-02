@@ -40,7 +40,7 @@ const img = (src: string) =>
 // Si una camiseta no define un dato, usa el de aquí.
 // ---------------------------------------------------------------------------
 const teeDefaults = {
-  price: 99000,
+  price: 98900,
   garment: 'Camiseta manga corta',
   description: 'Una pieza de la primera colección MANTOS. Diseñada para expresar identidad y personalidad a través de una propuesta gráfica contemporánea.',
   material: '100% algodón',
@@ -213,17 +213,17 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'exodo-Hoddie',
-    name: 'Hoddie — Exodo',
+    id: 'exodo-Hoodie',
+    name: 'Hoodie — Exodo',
     men: {
-      front: 'Exodofrentehoddie.webp',
-      back: 'Exodoespaldahoddie.webp',
-      extras: ['Exodohoddieextra.webp','Exodohoddieextra1.webp','Exododetallehoddie.webp'],
-      detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
+      front: 'Exodofrentehoodie.webp',
+      back: 'Exodoespaldahoodie.webp',
+      extras: ['Exodohoodieextra.webp','Exodohoodieextra1.webp','Exododetallehoodie.webp'],
+      detailPhoto: 'Exododetallehoodie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Exododetalleshoddie2.webp',  // ← foto MATERIAL de esta prenda
       price: 189900,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
-      garment: 'Hoddie',
+      garment: 'Hoodie',
       material: '100% algodón / Burda pesada', //'Burda pesada',
       weight: '410 GSM',
       fit: 'Oversized',
@@ -239,12 +239,48 @@ const designs: Design[] = [
       materialPhoto:'Exododetallehoddie3.webp',  // ← foto MATERIAL de esta prenda
       price: 189900,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
-      garment: 'Hoddie',
+      garment: 'Hoodie',
       material: '100% algodón / Burda pesada', //'Burda pesada',
       weight: '410 GSM',
       fit: 'Oversized',
       neck: 'Capota con cordón',
       color: 'Marfil',
+      details: ['L','M'],
+    },
+  },
+  {
+    id: 'Exodo-Hoodie',
+    name: 'Hoodie negro — Exodo',
+    men: {
+      front: 'Hoodienegrofrente.webp',
+      back: 'Hoodienegroespalda.webp',
+      extras: ['Hoodienegrofrenteextra.webp','Hoodienegrofrenteextra1.webp'],
+      detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
+      materialPhoto: 'Exododetalleshoddie2.webp',  // ← foto MATERIAL de esta prenda
+      price: 189900,
+      description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
+      garment: 'Hoodie negro',
+      material: '100% algodón / Burda pesada', //'Burda pesada',
+      weight: '410 GSM',
+      fit: 'Oversized',
+      neck: 'Capota con cordón',
+      color: 'Negro',
+      details: ['L','M'],
+    },
+    women: {
+      front: 'Exodofrentehoddiemujer.webp', // PENDIENTE: foto frente mujer del diseño 04
+      back: 'Exodoespaldahoddiemujer.webp', // PENDIENTE: foto espalda mujer del diseño 04
+      extras: ['Exodohoddieextramujer.webp'],
+      detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
+      materialPhoto:'Exododetallehoddie3.webp',  // ← foto MATERIAL de esta prenda
+      price: 189900,
+      description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
+      garment: 'Hoodie negro',
+      material: '100% algodón / Burda pesada', //'Burda pesada',
+      weight: '410 GSM',
+      fit: 'Oversized',
+      neck: 'Capota con cordón',
+      color: 'Negro',
       details: ['L','M'],
     },
   },

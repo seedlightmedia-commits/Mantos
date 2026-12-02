@@ -113,7 +113,7 @@ const designs: Design[] = [
       extras: ['metanoiafrentebeige.webp', 'metanoiaespaldahombre.webp','metanoiaextra.webp'],
       detailPhoto: 'metanoiadetalleespalda.webp',   // ← foto DETALLE de esta prenda
       materialPhoto: 'metanoiamaterialbeige.webp',  // ← foto MATERIAL de esta prenda
-      price: 99900,
+      price: 98900,
       description: 'No te conformes. Transfórmate. Inspirado en Romanos 12:2 y en el significado de Metanoia: una transformación profunda de la mente y el corazón. El cerebro representa ese cambio interior, una invitación a romper con los patrones del mundo y permitir que Dios transforme nuestra manera de pensar y vivir.',
       garment: 'Camisa Oversized manga corta',
       material: '100% algodón',
@@ -149,7 +149,7 @@ const designs: Design[] = [
       extras: ['nombresespaldahombre1.webp', 'nombresesextra.webp','nombresesdetalle1.webp'],
       detailPhoto: 'nombresesdetalle.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'nombresesmaterial.webp',  // ← foto MATERIAL de esta prenda
-      price: 99900,
+      price: 98900,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -165,7 +165,7 @@ const designs: Design[] = [
       extras: [],
       detailPhoto: 'nombresesdetalle1.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'nombresesmaterial.webp',  // ← foto MATERIAL de esta prenda
-      price: 99900,
+      price: 98900,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -185,7 +185,7 @@ const designs: Design[] = [
       extras: [],
       detailPhoto: 'Exododetallesaco.png',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Exododetallesaco.png',  // ← foto MATERIAL de esta prenda
-      price: 99000,
+      price: 98900,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -201,7 +201,7 @@ const designs: Design[] = [
       extras: ['Extrametanoiamujeroversize.webp','Extrametanoiamujeroversize1.webp'],
       detailPhoto: 'metanoiadetalleespalda.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'metanoiamaterialbeige.webp',  // ← foto MATERIAL de esta prenda
-      price: 99900,
+      price: 98900,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -221,7 +221,7 @@ const designs: Design[] = [
       extras: ['Exodohoddieextra.webp','Exodohoddieextra1.webp','Exododetallehoddie.webp'],
       detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Exododetalleshoddie2.webp',  // ← foto MATERIAL de esta prenda
-      price: 199900,
+      price: 189900,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Hoddie',
       material: '100% algodón / Burda pesada', //'Burda pesada',
@@ -237,7 +237,7 @@ const designs: Design[] = [
       extras: ['Exodohoddieextramujer.webp'],
       detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto:'Exododetallehoddie3.webp',  // ← foto MATERIAL de esta prenda
-      price: 199900,
+      price: 189900,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Hoddie',
       material: '100% algodón / Burda pesada', //'Burda pesada',

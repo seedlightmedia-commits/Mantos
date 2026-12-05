@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Camera, Menu, ShoppingBag, X, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Product } from '@/data/products'
 import { formatPrice, getCollection } from '@/data/products'
@@ -112,12 +112,58 @@ export function ProductGrid({ products }: { products: Product[] }) {
   return <div className="product-grid">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
 }
 
+// Estilos del carrusel (usa las mismas flechas redondas de la galería de la página)
+const CAROUSEL_CSS = `
+.carousel{position:relative}
+.carousel-track{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none}
+.carousel-track::-webkit-scrollbar{display:none}
+.carousel-item{flex:0 0 calc((100% - 54px) / 4);min-width:0;scroll-snap-align:start}
+@media(max-width:900px){.carousel-item{flex-basis:calc((100% - 36px) / 3)}}
+@media(max-width:680px){.carousel-track{gap:10px}.carousel-item{flex-basis:calc((100% - 10px) / 2)}}
+`
+
+// Carrusel: muestra 4 prendas (2 en celular) y se desliza con las flechas o con el dedo.
+export function ProductCarousel({ products }: { products: Product[] }) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [canPrev, setCanPrev] = useState(false)
+  const [canNext, setCanNext] = useState(false)
+  const listKey = products.map((product) => product.id).join('|')
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const update = () => {
+      setCanPrev(track.scrollLeft > 4)
+      setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 4)
+    }
+    track.scrollTo({ left: 0, behavior: 'auto' })
+    update()
+    track.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { track.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [listKey])
+
+  const move = (direction: 1 | -1) => {
+    const track = trackRef.current
+    if (track) track.scrollBy({ left: direction * track.clientWidth, behavior: 'smooth' })
+  }
+
+  return <div className="carousel" role="region" aria-label="Prendas">
+    <style>{CAROUSEL_CSS}</style>
+    {canPrev && <button type="button" className="gallery-arrow prev" style={{ top: '40%', zIndex: 5 }} aria-label="Ver prendas anteriores" onClick={() => move(-1)}><ChevronLeft /></button>}
+    <div className="carousel-track" ref={trackRef}>
+      {products.map((product) => <div className="carousel-item" key={product.id}><ProductCard product={product} /></div>)}
+    </div>
+    {canNext && <button type="button" className="gallery-arrow next" style={{ top: '40%', zIndex: 5 }} aria-label="Ver más prendas" onClick={() => move(1)}><ChevronRight /></button>}
+  </div>
+}
+
 export function HomeCollections() {
   const [collection, setCollection] = useState<'men' | 'women'>('men')
   const items = getCollection(collection).filter((product) => product.category === 't-shirt')
   return <section className="first-edition" id="collection">
     <div className="section-heading"><div><span className="eyebrow">COLECCIÓN 001 · 2026</span><h2>THE FIRST EDITION</h2></div><div className="collection-tabs" role="tablist" aria-label="Seleccionar colección"><button role="tab" aria-selected={collection === 'men'} className={collection === 'men' ? 'active' : ''} onClick={() => setCollection('men')}>MEN</button><button role="tab" aria-selected={collection === 'women'} className={collection === 'women' ? 'active' : ''} onClick={() => setCollection('women')}>WOMEN</button></div></div>
-    <ProductGrid products={items} />
+    <ProductCarousel products={items} />
   </section>
 }
 

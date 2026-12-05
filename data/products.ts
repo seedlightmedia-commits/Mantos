@@ -23,6 +23,25 @@ export type Product = {
 }
 
 // ---------------------------------------------------------------------------
+// PRECIOS (cámbialos aquí y se actualizan en todas las prendas)
+// Cada precio está separado: hombre, mujer y cada chaqueta.
+// Si una sola prenda necesita otro precio, escribe el número directo en su
+// bloque, ej.  price: 85000
+// ---------------------------------------------------------------------------
+const PRICES = {
+  men: {
+    shirt: 90000, // camisas de hombre
+    hoodie: 190000, // hoodies de hombre
+  },
+  women: {
+    shirt: 90000, // camisas de mujer
+    hoodie: 190000, // hoodies de mujer
+  },
+  jacket1: 189000, // Chaqueta Denim 01
+  jacket2: 189000, // Chaqueta Denim 02
+}
+
+// ---------------------------------------------------------------------------
 // FOTOS GENERALES
 // ---------------------------------------------------------------------------
 const assets = {
@@ -40,7 +59,7 @@ const img = (src: string) =>
 // Si una camiseta no define un dato, usa el de aquí.
 // ---------------------------------------------------------------------------
 const teeDefaults = {
-  price: 98900,
+  price: PRICES.men.shirt,
   garment: 'Camiseta manga corta',
   description: 'Una pieza de la primera colección MANTOS. Diseñada para expresar identidad y personalidad a través de una propuesta gráfica contemporánea.',
   material: '100% algodón',
@@ -113,7 +132,7 @@ const designs: Design[] = [
       extras: ['metanoiafrentebeige.webp', 'metanoiaespaldahombre.webp','metanoiaextra.webp'],
       detailPhoto: 'metanoiadetalleespalda.webp',   // ← foto DETALLE de esta prenda
       materialPhoto: 'metanoiamaterialbeige.webp',  // ← foto MATERIAL de esta prenda
-      price: 98900,
+      price: PRICES.men.shirt,
       description: 'No te conformes. Transfórmate. Inspirado en Romanos 12:2 y en el significado de Metanoia: una transformación profunda de la mente y el corazón. El cerebro representa ese cambio interior, una invitación a romper con los patrones del mundo y permitir que Dios transforme nuestra manera de pensar y vivir.',
       garment: 'Camisa Oversized manga corta',
       material: '100% algodón',
@@ -129,7 +148,7 @@ const designs: Design[] = [
       extras: ['metanoiafrentemujeroversize.webp','metanoiaespaldamujeroversize.webp'],
       detailPhoto: 'metanoiaextrablanco.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'metanoiamaterialblanco.webp',  // ← foto MATERIAL de esta prenda
-      price: 85000,
+      price: PRICES.women.shirt,
       description: 'No te conformes. Transfórmate. Inspirado en Romanos 12:2 y en el significado de Metanoia: una transformación profunda de la mente y el corazón. El cerebro representa ese cambio interior, una invitación a romper con los patrones del mundo y permitir que Dios transforme nuestra manera de pensar y vivir.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -149,7 +168,7 @@ const designs: Design[] = [
       extras: ['nombresespaldahombre1.webp', 'nombresesextra.webp','nombresesdetalle1.webp'],
       detailPhoto: 'nombresesdetalle.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'nombresesmaterial.webp',  // ← foto MATERIAL de esta prenda
-      price: 98900,
+      price: PRICES.men.shirt,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -165,7 +184,7 @@ const designs: Design[] = [
       extras: [],
       detailPhoto: 'nombresesdetalle1.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'nombresesmaterial.webp',  // ← foto MATERIAL de esta prenda
-      price: 98900,
+      price: PRICES.women.shirt,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -185,7 +204,7 @@ const designs: Design[] = [
       extras: [],
       detailPhoto: 'Exododetallesaco.png',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Exododetallesaco.png',  // ← foto MATERIAL de esta prenda
-      price: 98900,
+      price: PRICES.men.shirt,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -201,7 +220,7 @@ const designs: Design[] = [
       extras: ['Extrametanoiamujeroversize.webp','Extrametanoiamujeroversize1.webp'],
       detailPhoto: 'metanoiadetalleespalda.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'metanoiamaterialbeige.webp',  // ← foto MATERIAL de esta prenda
-      price: 98900,
+      price: PRICES.women.shirt,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
@@ -213,15 +232,15 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'exodo-Hoodie',
+    id: 'exodo-hoodie',
     name: 'Hoodie — Exodo',
     men: {
-      front: 'Exodofrentehoodie.webp',
-      back: 'Exodoespaldahoodie.webp',
-      extras: ['Exodohoodieextra.webp','Exodohoodieextra1.webp','Exododetallehoodie.webp'],
-      detailPhoto: 'Exododetallehoodie4.webp',     // ← foto DETALLE de esta prenda
+      front: 'Exodofrentehoddie.webp',
+      back: 'Exodoespaldahoddie.webp',
+      extras: ['Exodohoddieextra.webp','Exodohoddieextra1.webp','Exododetallehoddie.webp'],
+      detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Exododetalleshoddie2.webp',  // ← foto MATERIAL de esta prenda
-      price: 189900,
+      price: PRICES.men.hoodie,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Hoodie',
       material: '100% algodón / Burda pesada', //'Burda pesada',
@@ -237,7 +256,7 @@ const designs: Design[] = [
       extras: ['Exodohoddieextramujer.webp'],
       detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto:'Exododetallehoddie3.webp',  // ← foto MATERIAL de esta prenda
-      price: 189900,
+      price: PRICES.women.hoodie,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Hoodie',
       material: '100% algodón / Burda pesada', //'Burda pesada',
@@ -249,7 +268,7 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'Exodo-Hoodie',
+    id: 'exodo-hoodie-negro',
     name: 'Hoodie negro — Exodo',
     men: {
       front: 'Hoodienegrofrente.webp',
@@ -257,7 +276,7 @@ const designs: Design[] = [
       extras: ['Hoodienegrofrenteextra.webp','Hoodienegrofrenteextra1.webp'],
       detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Exododetalleshoddie2.webp',  // ← foto MATERIAL de esta prenda
-      price: 189900,
+      price: PRICES.men.hoodie,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Hoodie negro',
       material: '100% algodón / Burda pesada', //'Burda pesada',
@@ -273,7 +292,7 @@ const designs: Design[] = [
       extras: ['Exodohoddieextramujer.webp'],
       detailPhoto: 'Exododetallehoddie4.webp',     // ← foto DETALLE de esta prenda
       materialPhoto:'Exododetallehoddie3.webp',  // ← foto MATERIAL de esta prenda
-      price: 189900,
+      price: PRICES.women.hoodie,
       description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
       garment: 'Hoodie negro',
       material: '100% algodón / Burda pesada', //'Burda pesada',
@@ -357,7 +376,7 @@ type Jacket = {
 }
 
 const jacketDefaults = {
-  price: 189000,
+  price: PRICES.jacket1,
   garment: 'Chaqueta denim',
   material: 'Denim de algodón',
   fit: 'Relaxed fit',
@@ -370,6 +389,7 @@ const jackets: Jacket[] = [
   {
     id: 'chaqueta-01-women',
     name: 'Chaqueta Denim 01',
+    price: PRICES.jacket1,
     description: 'Denim con carácter y detalles artesanales. Una silueta relajada para llevar tu identidad a tu manera.',
     front: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/chaqueta01_mujer_frente-lzoGvqDgFJzM6Tvk1GSd0EZ3yAqxBX.webp',
     back: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/chaqueta01_mujer_espalda-iebFgJ12ZftLT7oGqIf8oblZ2QnvJC.webp',
@@ -382,6 +402,7 @@ const jackets: Jacket[] = [
   {
     id: 'chaqueta-02-women',
     name: 'Chaqueta Denim 02',
+    price: PRICES.jacket2,
     description: 'Una chaqueta denim intervenida con detalles de perlas y bordado. Pieza única de la colección MANTOS WOMEN.',
     front: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/chaqueta02_mujer_frente-2XOspKLk1AwR07UGD0MSoGmU1sdINO.webp',
     back: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/chaqueta02_mujer_espalda-VQCDuXBQTtIH8dbm4eGyROr94SlN13.webp',

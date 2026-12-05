@@ -30,12 +30,12 @@ export type Product = {
 // ---------------------------------------------------------------------------
 const PRICES = {
   men: {
-    shirt: 90000, // camisas de hombre
-    hoodie: 190000, // hoodies de hombre
+    shirt: 89900, // camisas de hombre
+    hoodie: 189000, // hoodies de hombre
   },
   women: {
-    shirt: 90000, // camisas de mujer
-    hoodie: 190000, // hoodies de mujer
+    shirt: 79900, // camisas de mujer
+    hoodie: 189000, // hoodies de mujer
   },
   jacket1: 189000, // Chaqueta Denim 01
   jacket2: 189000, // Chaqueta Denim 02

@@ -1,12 +1,26 @@
 
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from 'react'
+
 import type { Product } from '@/data/products'
 import { formatPrice } from '@/data/products'
 import { getActiveOffer, getPromo, tierText } from '@/lib/promo'
 
-type CartLine = { key: string; product: Product; size: string; quantity: number }
+type CartLine = {
+  key: string
+  product: Product
+  size: string
+  quantity: number
+}
 
 type CartContextValue = {
   lines: CartLine[]
@@ -17,6 +31,28 @@ type CartContextValue = {
   update: (key: string, quantity: number) => void
   open: boolean
   setOpen: (open: boolean) => void
+}
+
+type Buyer = {
+  name: string
+  phone: string
+  city: string
+  address: string
+  neighborhood: string
+  addressDetails: string
+  deliveryNotes: string
+  email: string
+}
+
+const EMPTY_BUYER: Buyer = {
+  name: '',
+  phone: '',
+  city: '',
+  address: '',
+  neighborhood: '',
+  addressDetails: '',
+  deliveryNotes: '',
+  email: '',
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -33,19 +69,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {
       window.localStorage.removeItem('mantos-cart')
     }
+
     setReady(true)
   }, [])
 
   useEffect(() => {
-    if (ready) window.localStorage.setItem('mantos-cart', JSON.stringify(lines))
+    if (ready) {
+      window.localStorage.setItem('mantos-cart', JSON.stringify(lines))
+    }
   }, [lines, ready])
 
   const value = useMemo<CartContextValue>(() => ({
     lines,
     open,
     setOpen,
+
     count: lines.reduce((total, line) => total + line.quantity, 0),
-    subtotal: lines.reduce((total, line) => total + line.product.price * line.quantity, 0),
+
+    subtotal: lines.reduce(
+      (total, line) => total + line.product.price * line.quantity,
+      0
+    ),
 
     add: (product, size, quantity) => setLines((current) => {
       const key = `${product.id}-${size}`
@@ -60,17 +104,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         : [...current, { key, product, size, quantity }]
     }),
 
-    remove: (key) => setLines((current) =>
-      current.filter((line) => line.key !== key)
-    ),
+    remove: (key) =>
+      setLines((current) => current.filter((line) => line.key !== key)),
 
-    update: (key, quantity) => setLines((current) =>
-      current.map((line) =>
-        line.key === key
-          ? { ...line, quantity: Math.max(1, quantity) }
-          : line
-      )
-    ),
+    update: (key, quantity) =>
+      setLines((current) =>
+        current.map((line) =>
+          line.key === key
+            ? { ...line, quantity: Math.max(1, quantity) }
+            : line
+        )
+      ),
   }), [lines, open])
 
   return (
@@ -84,12 +128,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 export function useCart() {
   const value = useContext(CartContext)
 
-  if (!value) throw new Error('useCart must be used inside CartProvider')
+  if (!value) {
+    throw new Error('useCart must be used inside CartProvider')
+  }
 
   return value
 }
 
-function bannerStyle(blackFriday: boolean, big: boolean): CSSProperties {
+// Estilo de los letreros de promociones.
+function bannerStyle(
+  blackFriday: boolean,
+  big: boolean
+): CSSProperties {
   const base: CSSProperties = {
     padding: big ? '14px' : '10px 12px',
     marginBottom: 8,
@@ -131,6 +181,7 @@ function bannerStyle(blackFriday: boolean, big: boolean): CSSProperties {
       }
 }
 
+// Promociones de la bolsa.
 function CartOffers({ count }: { count: number }) {
   const { source, tiers } = getActiveOffer()
 
@@ -144,7 +195,10 @@ function CartOffers({ count }: { count: number }) {
   return (
     <div style={{ padding: '0 0 14px' }}>
       {blackFriday && (
-        <div className="eyebrow" style={{ color: '#e10600', marginBottom: 8 }}>
+        <div
+          className="eyebrow"
+          style={{ color: '#e10600', marginBottom: 8 }}
+        >
           BLACK FRIDAY
         </div>
       )}
@@ -161,6 +215,7 @@ function CartOffers({ count }: { count: number }) {
                   background: count >= step ? accent : '#cfc9c0',
                 }}
               />
+
               <div
                 style={{
                   fontSize: 10,
@@ -195,44 +250,55 @@ function CartOffers({ count }: { count: number }) {
   )
 }
 
-const inputStyle: CSSProperties = {
+const fieldLabelStyle: CSSProperties = {
+  display: 'grid',
+  gap: 7,
+  fontSize: 10,
+  letterSpacing: '0.07em',
+  fontWeight: 600,
+  color: 'var(--ink)',
+}
+
+const fieldInputStyle: CSSProperties = {
   width: '100%',
   minWidth: 0,
   boxSizing: 'border-box',
   padding: '13px 12px',
-  border: '1px solid #aaa49a',
+  border: '1px solid #c9c2b8',
   borderRadius: 2,
-  background: '#fffefa',
-  color: '#24211e',
+  background: '#fff',
+  color: '#242424',
+  fontFamily: 'inherit',
   fontSize: 14,
-  lineHeight: 1.4,
-  outline: 'none',
-}
-
-const fieldStyle: CSSProperties = {
-  display: 'grid',
-  gap: 7,
-  fontSize: 10,
-  fontWeight: 600,
-  letterSpacing: '0.07em',
+  letterSpacing: 'normal',
+  outlineColor: 'var(--ink)',
 }
 
 function CartDrawer() {
-  const { lines, count, open, setOpen, subtotal, remove, update } = useCart()
+  const {
+    lines,
+    count,
+    open,
+    setOpen,
+    subtotal,
+    remove,
+    update,
+  } = useCart()
 
   const promo = getPromo(count, subtotal)
 
-  const [buyer, setBuyer] = useState({
-    name: '',
-    phone: '',
-    city: '',
-    email: '',
-  })
-
+  const [buyer, setBuyer] = useState<Buyer>(EMPTY_BUYER)
   const [submitting, setSubmitting] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
 
-  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+  function updateBuyer(field: keyof Buyer, value: string) {
+    setBuyer((current) => ({
+      ...current,
+      [field]: value,
+    }))
+  }
+
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (submitting || lines.length === 0) return
@@ -243,7 +309,9 @@ function CartDrawer() {
     try {
       const response = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           buyer,
           lines: lines.map((line) => ({
@@ -257,16 +325,20 @@ function CartDrawer() {
       const result = await response.json()
 
       if (!response.ok || !result.ok || !result.whatsappUrl) {
-        throw new Error(result.error || 'No pudimos registrar tu pedido.')
+        throw new Error(
+          result.error || 'No pudimos registrar tu pedido.'
+        )
       }
 
       window.location.assign(result.whatsappUrl)
+
     } catch (error) {
       setCheckoutError(
         error instanceof Error
           ? error.message
           : 'Ocurrió un error. Intenta nuevamente.'
       )
+
       setSubmitting(false)
     }
   }
@@ -277,15 +349,9 @@ function CartDrawer() {
     <div
       className="drawer-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) setOpen(false)
-      }}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        display: 'flex',
-        justifyContent: 'flex-end',
-        overflow: 'hidden',
+        if (event.target === event.currentTarget) {
+          setOpen(false)
+        }
       }}
     >
       <aside
@@ -294,18 +360,13 @@ function CartDrawer() {
         aria-modal="true"
         aria-labelledby="cart-title"
         style={{
-          height: '100dvh',
           maxHeight: '100dvh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          minHeight: 0,
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          WebkitOverflowScrolling: 'touch',
         }}
       >
-        <div
-          className="drawer-head"
-          style={{ flexShrink: 0 }}
-        >
+        <div className="drawer-head">
           <h2 id="cart-title">
             TU BOLSA <span>({count})</span>
           </h2>
@@ -319,267 +380,375 @@ function CartDrawer() {
           </button>
         </div>
 
-        {/* Esta zona tiene su propio desplazamiento */}
-        <div
-          className="cart-content"
-          style={{
-            flex: '1 1 auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            overscrollBehavior: 'contain',
-            WebkitOverflowScrolling: 'touch',
-            scrollbarWidth: 'thin',
-          }}
-        >
-          {lines.length === 0 ? (
-            <div className="cart-empty">
-              <p>Tu bolsa está esperando una historia.</p>
-              <button
-                className="text-link"
-                onClick={() => setOpen(false)}
-              >
-                CONTINUAR COMPRANDO <span>→</span>
-              </button>
-            </div>
-          ) : (
-            <>
-              <CartOffers count={count} />
+        {lines.length === 0 ? (
+          <div className="cart-empty">
+            <p>Tu bolsa está esperando una historia.</p>
 
-              <div className="cart-lines">
-                {lines.map((line) => (
-                  <article className="cart-line" key={line.key}>
-                    <img src={line.product.images.front} alt={line.product.name} />
+            <button
+              className="text-link"
+              onClick={() => setOpen(false)}
+            >
+              CONTINUAR COMPRANDO <span>→</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            <CartOffers count={count} />
 
-                    <div className="cart-line-info">
-                      <h3>{line.product.name}</h3>
-                      <p>Talla {line.size}</p>
+            <div className="cart-lines">
+              {lines.map((line) => (
+                <article className="cart-line" key={line.key}>
+                  <img
+                    src={line.product.images.front}
+                    alt={line.product.name}
+                  />
 
-                      <div className="cart-quantity">
-                        <button
-                          aria-label="Disminuir cantidad"
-                          onClick={() => update(line.key, line.quantity - 1)}
-                        >
-                          −
-                        </button>
+                  <div className="cart-line-info">
+                    <h3>{line.product.name}</h3>
+                    <p>Talla {line.size}</p>
 
-                        <span>{line.quantity}</span>
+                    <div className="cart-quantity">
+                      <button
+                        aria-label="Disminuir cantidad"
+                        onClick={() =>
+                          update(line.key, line.quantity - 1)
+                        }
+                      >
+                        −
+                      </button>
 
-                        <button
-                          aria-label="Aumentar cantidad"
-                          onClick={() => update(line.key, line.quantity + 1)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="cart-line-price">
-                      <span>
-                        {formatPrice(line.product.price * line.quantity)}
-                      </span>
+                      <span>{line.quantity}</span>
 
                       <button
-                        className="remove-link"
-                        onClick={() => remove(line.key)}
+                        aria-label="Aumentar cantidad"
+                        onClick={() =>
+                          update(line.key, line.quantity + 1)
+                        }
                       >
-                        Eliminar
+                        +
                       </button>
                     </div>
-                  </article>
-                ))}
+                  </div>
+
+                  <div className="cart-line-price">
+                    <span>
+                      {formatPrice(line.product.price * line.quantity)}
+                    </span>
+
+                    <button
+                      className="remove-link"
+                      onClick={() => remove(line.key)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="cart-bottom">
+              <div className="subtotal-row">
+                <span>Subtotal</span>
+                <strong>{formatPrice(subtotal)}</strong>
               </div>
 
-              <div className="cart-bottom">
-                <div className="subtotal-row">
-                  <span>Subtotal</span>
-                  <strong>{formatPrice(subtotal)}</strong>
+              {promo.discount > 0 && (
+                <div
+                  className="subtotal-row"
+                  style={{ marginTop: 8 }}
+                >
+                  <span>
+                    {promo.label} (−{promo.percent}%)
+                  </span>
+
+                  <strong style={{ color: '#e10600' }}>
+                    −{formatPrice(promo.discount)}
+                  </strong>
                 </div>
+              )}
 
-                {promo.discount > 0 && (
-                  <div className="subtotal-row" style={{ marginTop: 8 }}>
-                    <span>{promo.label} (−{promo.percent}%)</span>
-                    <strong style={{ color: '#e10600' }}>
-                      −{formatPrice(promo.discount)}
-                    </strong>
-                  </div>
-                )}
+              {promo.freeShippingBogota && (
+                <div
+                  className="subtotal-row"
+                  style={{ marginTop: 8 }}
+                >
+                  <span>Envío</span>
+                  <strong>GRATIS en Bogotá</strong>
+                </div>
+              )}
 
-                {promo.freeShippingBogota && (
-                  <div className="subtotal-row" style={{ marginTop: 8 }}>
-                    <span>Envío</span>
-                    <strong>GRATIS en Bogotá</strong>
-                  </div>
-                )}
+              <div
+                className="subtotal-row"
+                style={{
+                  marginTop: 8,
+                  paddingTop: 8,
+                  borderTop: '1px solid var(--line)',
+                }}
+              >
+                <span>Total</span>
+                <strong>{formatPrice(promo.total)}</strong>
+              </div>
 
-                {promo.discount > 0 && (
-                  <div
-                    className="subtotal-row"
+              <p>{promo.shippingNote}</p>
+
+              <form
+                onSubmit={submitOrder}
+                style={{
+                  display: 'grid',
+                  gap: 14,
+                  marginTop: 22,
+                }}
+              >
+                <div style={{ marginBottom: 2 }}>
+                  <p
                     style={{
-                      marginTop: 8,
-                      paddingTop: 8,
-                      borderTop: '1px solid var(--line)',
+                      margin: '0 0 5px',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      letterSpacing: '0.1em',
                     }}
                   >
-                    <span>Total</span>
-                    <strong>{formatPrice(promo.total)}</strong>
-                  </div>
-                )}
+                    DATOS PARA TU ENTREGA
+                  </p>
 
-                <p>{promo.shippingNote}</p>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 12,
+                      lineHeight: 1.6,
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    Déjanos tus datos para registrar tu pedido y coordinar
+                    la entrega de tus prendas.
+                  </p>
+                </div>
+
+                <label style={fieldLabelStyle}>
+                  NOMBRE COMPLETO *
+                  <input
+                    style={fieldInputStyle}
+                    required
+                    autoComplete="name"
+                    placeholder="Tu nombre y apellidos"
+                    value={buyer.name}
+                    onChange={(event) =>
+                      updateBuyer('name', event.target.value)
+                    }
+                    maxLength={120}
+                  />
+                </label>
+
+                <label style={fieldLabelStyle}>
+                  CELULAR / WHATSAPP *
+                  <input
+                    style={fieldInputStyle}
+                    required
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="300 000 0000"
+                    value={buyer.phone}
+                    onChange={(event) =>
+                      updateBuyer('phone', event.target.value)
+                    }
+                    maxLength={30}
+                  />
+                </label>
+
+                <label style={fieldLabelStyle}>
+                  CORREO ELECTRÓNICO
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    Opcional
+                  </span>
+                  <input
+                    style={fieldInputStyle}
+                    type="email"
+                    autoComplete="email"
+                    placeholder="tunombre@correo.com"
+                    value={buyer.email}
+                    onChange={(event) =>
+                      updateBuyer('email', event.target.value)
+                    }
+                    maxLength={160}
+                  />
+                </label>
 
                 <div
                   style={{
                     borderTop: '1px solid var(--line)',
-                    marginTop: 22,
-                    paddingTop: 20,
+                    paddingTop: 17,
+                    marginTop: 3,
                   }}
                 >
                   <p
                     style={{
-                      fontSize: 15,
+                      margin: '0 0 5px',
+                      fontSize: 12,
                       fontWeight: 600,
-                      margin: '0 0 7px',
-                      letterSpacing: '0.01em',
+                      letterSpacing: '0.1em',
                     }}
                   >
-                    Completa tus datos para continuar
+                    DIRECCIÓN DE ENTREGA
                   </p>
 
                   <p
                     style={{
+                      margin: 0,
                       fontSize: 12,
-                      lineHeight: 1.7,
-                      color: '#686158',
-                      margin: '0 0 17px',
+                      lineHeight: 1.6,
+                      color: 'var(--muted)',
                     }}
                   >
-                    Necesitamos esta información para registrar tu pedido,
-                    confirmar la entrega y contactarte por WhatsApp.
+                    Indícanos dónde quieres recibir tu pedido.
                   </p>
-
-                  <form
-                    onSubmit={submitOrder}
-                    style={{ display: 'grid', gap: 15 }}
-                  >
-                    <label style={fieldStyle}>
-                      NOMBRE COMPLETO *
-                      <input
-                        style={inputStyle}
-                        required
-                        autoComplete="name"
-                        placeholder="Tu nombre y apellido"
-                        value={buyer.name}
-                        onChange={(e) =>
-                          setBuyer({ ...buyer, name: e.target.value })
-                        }
-                        maxLength={120}
-                      />
-                    </label>
-
-                    <label style={fieldStyle}>
-                      CELULAR / WHATSAPP *
-                      <input
-                        style={inputStyle}
-                        required
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="Ej. 311 123 4567"
-                        value={buyer.phone}
-                        onChange={(e) =>
-                          setBuyer({ ...buyer, phone: e.target.value })
-                        }
-                        maxLength={30}
-                      />
-                    </label>
-
-                    <label style={fieldStyle}>
-                      CIUDAD *
-                      <input
-                        style={inputStyle}
-                        required
-                        autoComplete="address-level2"
-                        placeholder="¿En qué ciudad estás?"
-                        value={buyer.city}
-                        onChange={(e) =>
-                          setBuyer({ ...buyer, city: e.target.value })
-                        }
-                        maxLength={120}
-                      />
-                    </label>
-
-                    <label style={fieldStyle}>
-                      CORREO ELECTRÓNICO
-                      <span style={{ fontWeight: 400, color: '#77716a' }}>
-                        Opcional
-                      </span>
-                      <input
-                        style={inputStyle}
-                        type="email"
-                        autoComplete="email"
-                        placeholder="tunombre@correo.com"
-                        value={buyer.email}
-                        onChange={(e) =>
-                          setBuyer({ ...buyer, email: e.target.value })
-                        }
-                        maxLength={160}
-                      />
-                    </label>
-
-                    <p
-                      style={{
-                        fontSize: 10,
-                        color: '#77716a',
-                        lineHeight: 1.6,
-                        margin: '0',
-                      }}
-                    >
-                      Tus datos se utilizarán para gestionar este pedido
-                      y coordinar su entrega.
-                    </p>
-
-                    {checkoutError && (
-                      <p
-                        role="alert"
-                        style={{
-                          color: '#b42318',
-                          fontSize: 12,
-                          margin: 0,
-                        }}
-                      >
-                        {checkoutError}
-                      </p>
-                    )}
-
-                    <button
-                      className="button button-dark full-width"
-                      type="submit"
-                      disabled={submitting}
-                      style={{
-                        minHeight: 50,
-                        marginTop: 4,
-                        cursor: submitting ? 'wait' : 'pointer',
-                      }}
-                    >
-                      {submitting
-                        ? 'REGISTRANDO PEDIDO…'
-                        : 'FINALIZAR COMPRA'}
-                      <span>→</span>
-                    </button>
-                  </form>
                 </div>
 
-                <button
-                  className="text-link continue-link"
-                  onClick={() => setOpen(false)}
-                  style={{ marginTop: 18 }}
+                <label style={fieldLabelStyle}>
+                  CIUDAD *
+                  <input
+                    style={fieldInputStyle}
+                    required
+                    autoComplete="address-level2"
+                    placeholder="Ej. Bogotá"
+                    value={buyer.city}
+                    onChange={(event) =>
+                      updateBuyer('city', event.target.value)
+                    }
+                    maxLength={120}
+                  />
+                </label>
+
+                <label style={fieldLabelStyle}>
+                  DIRECCIÓN COMPLETA *
+                  <input
+                    style={fieldInputStyle}
+                    required
+                    autoComplete="street-address"
+                    placeholder="Ej. Calle 123 # 45-67"
+                    value={buyer.address}
+                    onChange={(event) =>
+                      updateBuyer('address', event.target.value)
+                    }
+                    maxLength={200}
+                  />
+                </label>
+
+                <label style={fieldLabelStyle}>
+                  BARRIO *
+                  <input
+                    style={fieldInputStyle}
+                    required
+                    placeholder="Nombre del barrio"
+                    value={buyer.neighborhood}
+                    onChange={(event) =>
+                      updateBuyer('neighborhood', event.target.value)
+                    }
+                    maxLength={120}
+                  />
+                </label>
+
+                <label style={fieldLabelStyle}>
+                  TORRE, APARTAMENTO O CASA
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    Opcional
+                  </span>
+                  <input
+                    style={fieldInputStyle}
+                    placeholder="Ej. Torre 2, apartamento 304"
+                    value={buyer.addressDetails}
+                    onChange={(event) =>
+                      updateBuyer('addressDetails', event.target.value)
+                    }
+                    maxLength={160}
+                  />
+                </label>
+
+                <label style={fieldLabelStyle}>
+                  INDICACIONES ADICIONALES
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 400,
+                      letterSpacing: 0,
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    Opcional
+                  </span>
+                  <textarea
+                    style={{
+                      ...fieldInputStyle,
+                      minHeight: 76,
+                      resize: 'vertical',
+                    }}
+                    placeholder="Portería, referencias para llegar u otras indicaciones."
+                    value={buyer.deliveryNotes}
+                    onChange={(event) =>
+                      updateBuyer('deliveryNotes', event.target.value)
+                    }
+                    maxLength={300}
+                  />
+                </label>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 11,
+                    lineHeight: 1.6,
+                    color: 'var(--muted)',
+                  }}
                 >
-                  CONTINUAR COMPRANDO
+                  Tus datos se utilizarán para gestionar tu pedido y
+                  coordinar su entrega.
+                </p>
+
+                {checkoutError && (
+                  <p
+                    role="alert"
+                    style={{
+                      color: '#b42318',
+                      margin: 0,
+                      fontSize: 12,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {checkoutError}
+                  </p>
+                )}
+
+                <button
+                  className="button button-dark full-width"
+                  type="submit"
+                  disabled={submitting}
+                >
+                  {submitting ? 'REGISTRANDO PEDIDO…' : 'FINALIZAR COMPRA'}
+                  <span>→</span>
                 </button>
-              </div>
-            </>
-          )}
-        </div>
+              </form>
+
+              <button
+                className="text-link continue-link"
+                onClick={() => setOpen(false)}
+              >
+                CONTINUAR COMPRANDO
+              </button>
+            </div>
+          </>
+        )}
       </aside>
     </div>
   )

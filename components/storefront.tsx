@@ -6,7 +6,8 @@ import { Camera, Menu, ShoppingBag, X, ArrowRight, ChevronLeft, ChevronRight } f
 import type { Product } from '@/data/products'
 import { formatPrice, getCollection } from '@/data/products'
 import { useCart } from '@/components/cart-provider'
-import { BLACK_FRIDAY, tierSummary, useBlackFriday } from '@/lib/promo'
+import { BLACK_FRIDAY, tierSummary } from '@/lib/promo'
+import { useBlackFriday } from '@/lib/use-black-friday'
 
 // Mensaje que aparece escrito automáticamente cuando alguien abre el WhatsApp de MANTOS.
 // Puedes cambiar el texto entre comillas.

@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
 
       if (
         !product ||
-        !['S', 'M', 'L', 'XL', 'XXL'].includes(size) ||
+        !product.sizes.map((item) => item.toUpperCase()).includes(size) ||
         !Number.isInteger(quantity) ||
         quantity < 1 ||
         quantity > 10
@@ -142,20 +142,47 @@ export async function POST(request: NextRequest) {
       },
     }
 
-    const response = await fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: JSON.stringify(payload),
-      cache: 'no-store',
-      redirect: 'follow',
-    })
+    let response: Response
 
-    const result = await response.json().catch(() => null)
+    try {
+      response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+        redirect: 'follow',
+      })
+    } catch (networkError) {
+      console.error('MANTOS: no se pudo conectar con Apps Script:', networkError)
+
+      return NextResponse.json(
+        { error: 'No pudimos registrar tu pedido. Intenta nuevamente.' },
+        { status: 502 }
+      )
+    }
+
+    // Se lee como texto para poder registrar la causa real si Apps Script
+    // no devuelve JSON (por ejemplo, una página de inicio de sesión de Google).
+    const rawBody = await response.text()
+    let result: { ok?: boolean; error?: string } | null = null
+
+    try {
+      result = JSON.parse(rawBody)
+    } catch {
+      result = null
+    }
 
     if (!response.ok || !result?.ok) {
-      console.error('MANTOS Apps Script error:', result)
+      // Este registro aparece en Vercel → Logs. Nunca incluye el secreto.
+      console.error('MANTOS Apps Script error:', {
+        orderId,
+        httpStatus: response.status,
+        contentType: response.headers.get('content-type'),
+        scriptError: result?.error ?? null,
+        bodyStart: result ? undefined : rawBody.slice(0, 200),
+      })
 
       return NextResponse.json(
         { error: 'No pudimos registrar tu pedido. Intenta nuevamente.' },

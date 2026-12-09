@@ -179,8 +179,8 @@ const designs: Design[] = [
       details: ['L', 'XL', 'M'],
     },
     women: {
-      front: 'nombresfrente.png',
-      back: 'nombresespalda.png',
+      front: 'nombresfrente.webp',
+      back: 'nombresespalda.webp',
       extras: [],
       detailPhoto: 'nombresesdetalle1.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'nombresesmaterial.webp',  // ← foto MATERIAL de esta prenda

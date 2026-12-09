@@ -1,0 +1,112 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { randomUUID } from 'node:crypto'
+import { products, formatPrice } from '@/data/products'
+import { getPromo } from '@/lib/promo'
+
+export const runtime = 'nodejs'
+
+const APPS_SCRIPT_URL = process.env.MANTOS_APPS_SCRIPT_URL
+const APPS_SCRIPT_SECRET = process.env.MANTOS_APPS_SCRIPT_SECRET
+const WHATSAPP_NUMBER = '573114769412'
+
+type IncomingLine = { productId: string; size: string; quantity: number }
+type Buyer = { name: string; phone: string; city: string; email?: string }
+
+function clean(value: unknown, max = 120) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : ''
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    if (!APPS_SCRIPT_URL || !APPS_SCRIPT_SECRET) {
+      return NextResponse.json({ error: 'El registro de pedidos no está configurado.' }, { status: 503 })
+    }
+
+    const body = await request.json() as { buyer?: Buyer; lines?: IncomingLine[] }
+    const buyer = {
+      name: clean(body.buyer?.name),
+      phone: clean(body.buyer?.phone, 30),
+      city: clean(body.buyer?.city),
+      email: clean(body.buyer?.email, 160),
+    }
+    if (!buyer.name || !buyer.phone || !buyer.city) {
+      return NextResponse.json({ error: 'Completa nombre, celular y ciudad.' }, { status: 400 })
+    }
+    if (!Array.isArray(body.lines) || body.lines.length < 1 || body.lines.length > 30) {
+      return NextResponse.json({ error: 'El carrito no es válido.' }, { status: 400 })
+    }
+
+    const lines = body.lines.map((line) => {
+      const product = products.find((item) => item.id === line.productId)
+      const size = clean(line.size, 8).toUpperCase()
+      const quantity = Number(line.quantity)
+      if (!product || !['S', 'M', 'L', 'XL', 'XXL'].includes(size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+        throw new Error('Una de las prendas, tallas o cantidades no es válida.')
+      }
+      return {
+        productId: product.id,
+        name: product.name,
+        size,
+        quantity,
+        unitPrice: product.price,
+        lineTotal: product.price * quantity,
+        color: product.color ?? '',
+        collection: product.collection,
+      }
+    })
+
+    const units = lines.reduce((sum, line) => sum + line.quantity, 0)
+    const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0)
+    const promo = getPromo(units, subtotal)
+    const orderId = `MAN-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomUUID().slice(0, 8).toUpperCase()}`
+    const eventId = `purchase_${orderId}`
+    const createdAt = new Date().toISOString()
+
+    const payload = {
+      token: APPS_SCRIPT_SECRET,
+      order: {
+        orderId, createdAt, buyer, lines, units, subtotal,
+        discount: promo.discount, total: promo.total,
+        status: 'PENDIENTE', eventId,
+      },
+    }
+
+    const response = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      cache: 'no-store',
+      redirect: 'follow',
+    })
+    const result = await response.json().catch(() => null)
+    if (!response.ok || !result?.ok) {
+      console.error('MANTOS Sheets error', result)
+      return NextResponse.json({ error: 'No pudimos registrar tu pedido. Intenta nuevamente.' }, { status: 502 })
+    }
+
+    const itemText = lines.map((line, i) =>
+      `${i + 1}. ${line.name} (${line.color || 'Color según producto'})\nTalla: ${line.size}\nCantidad: ${line.quantity}\nPrecio: ${formatPrice(line.unitPrice)}\nSubtotal: ${formatPrice(line.lineTotal)}`
+    ).join('\n\n')
+    const message = [
+      'Hola MANTOS 👋 Quiero continuar con mi pedido.',
+      `Código de pedido: ${orderId}`,
+      '', itemText, '',
+      `Prendas: ${units}`,
+      `Subtotal: ${formatPrice(subtotal)}`,
+      `Descuento: ${formatPrice(promo.discount)}`,
+      `Total a pagar: ${formatPrice(promo.total)}`,
+      '', `Nombre: ${buyer.name}`, `Celular: ${buyer.phone}`,
+      `Ciudad: ${buyer.city}`, buyer.email ? `Correo: ${buyer.email}` : '',
+      '', 'Mi pedido quedó registrado como PENDIENTE. ¿Me confirman disponibilidad y forma de pago?'
+    ].filter(Boolean).join('\n')
+
+    return NextResponse.json({
+      ok: true, orderId, status: 'PENDIENTE',
+      whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+      totals: { units, subtotal, discount: promo.discount, total: promo.total },
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'No pudimos procesar el pedido.'
+    return NextResponse.json({ error: message }, { status: 400 })
+  }
+}

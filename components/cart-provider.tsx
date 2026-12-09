@@ -83,9 +83,29 @@ function CartOffers({ count }: { count: number }) {
 function CartDrawer() {
   const { lines, count, open, setOpen, subtotal, remove, update } = useCart()
   const promo = getPromo(count, subtotal)
-  const [buyer, setBuyer] = useState({ name: '', phone: '', city: '', email: '' })
+  const [buyer, setBuyer] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    city: '',
+    address: '',
+    neighborhood: '',
+    addressDetails: '',
+    deliveryNotes: '',
+  })
   const [submitting, setSubmitting] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
+  useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [open])
+
+  function updateBuyer(field: keyof typeof buyer, value: string) {
+    setBuyer((current) => ({ ...current, [field]: value }))
+  }
+
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitting || lines.length === 0) return
@@ -109,19 +129,41 @@ function CartDrawer() {
     <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
       <div className="drawer-head"><h2 id="cart-title">TU BOLSA <span>({lines.reduce((sum, line) => sum + line.quantity, 0)})</span></h2><button className="icon-button dark-icon" aria-label="Cerrar bolsa" onClick={() => setOpen(false)}>×</button></div>
       {lines.length === 0 ? <div className="cart-empty"><p>Tu bolsa está esperando una historia.</p><button className="text-link" onClick={() => setOpen(false)}>CONTINUAR COMPRANDO <span>→</span></button></div> : <>
-        <CartOffers count={count} /><div className="cart-lines">{lines.map((line) => <article className="cart-line" key={line.key}>
-          <img src={line.product.images.front} alt={line.product.name} />
-          <div className="cart-line-info"><h3>{line.product.name}</h3><p>Talla {line.size}</p><div className="cart-quantity"><button aria-label="Disminuir cantidad" onClick={() => update(line.key, line.quantity - 1)}>−</button><span>{line.quantity}</span><button aria-label="Aumentar cantidad" onClick={() => update(line.key, line.quantity + 1)}>+</button></div></div>
-          <div className="cart-line-price"><span>{formatPrice(line.product.price * line.quantity)}</span><button className="remove-link" onClick={() => remove(line.key)}>Eliminar</button></div>
-        </article>)}</div>
-        <div className="cart-bottom"><div className="subtotal-row"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8 }}><span>{promo.label} (−{promo.percent}%)</span><strong style={{ color: '#e10600' }}>−{formatPrice(promo.discount)}</strong></div>}{promo.freeShippingBogota && <div className="subtotal-row" style={{ marginTop: 8 }}><span>Envío</span><strong>GRATIS en Bogotá</strong></div>}{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)' }}><span>Total</span><strong>{formatPrice(promo.total)}</strong></div>}<p>{promo.shippingNote}</p><form onSubmit={submitOrder} style={{ display: 'grid', gap: 10, marginTop: 14 }}>
-          <label style={{ display: 'grid', gap: 5, fontSize: 12 }}>NOMBRE COMPLETO<input required autoComplete="name" value={buyer.name} onChange={(e) => setBuyer({ ...buyer, name: e.target.value })} maxLength={120} /></label>
-          <label style={{ display: 'grid', gap: 5, fontSize: 12 }}>CELULAR / WHATSAPP<input required type="tel" autoComplete="tel" value={buyer.phone} onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })} maxLength={30} /></label>
-          <label style={{ display: 'grid', gap: 5, fontSize: 12 }}>CIUDAD<input required autoComplete="address-level2" value={buyer.city} onChange={(e) => setBuyer({ ...buyer, city: e.target.value })} maxLength={120} /></label>
-          <label style={{ display: 'grid', gap: 5, fontSize: 12 }}>CORREO (OPCIONAL)<input type="email" autoComplete="email" value={buyer.email} onChange={(e) => setBuyer({ ...buyer, email: e.target.value })} maxLength={160} /></label>
-          {checkoutError && <p role="alert" style={{ color: '#b42318', margin: 0 }}>{checkoutError}</p>}
-          <button className="button button-dark full-width" type="submit" disabled={submitting}>{submitting ? 'REGISTRANDO PEDIDO…' : 'FINALIZAR COMPRA'} <span>→</span></button>
-        </form><button className="text-link continue-link" onClick={() => setOpen(false)}>CONTINUAR COMPRANDO</button></div>
+        <div className="cart-scroll-area">
+          <CartOffers count={count} />
+          <div className="cart-lines">{lines.map((line) => <article className="cart-line" key={line.key}>
+            <img src={line.product.images.front} alt={line.product.name} />
+            <div className="cart-line-info"><h3>{line.product.name}</h3><p>Talla {line.size}</p><div className="cart-quantity"><button aria-label="Disminuir cantidad" onClick={() => update(line.key, line.quantity - 1)}>−</button><span>{line.quantity}</span><button aria-label="Aumentar cantidad" onClick={() => update(line.key, line.quantity + 1)}>+</button></div></div>
+            <div className="cart-line-price"><span>{formatPrice(line.product.price * line.quantity)}</span><button className="remove-link" onClick={() => remove(line.key)}>Eliminar</button></div>
+          </article>)}</div>
+          <div className="cart-bottom"><div className="subtotal-row"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8 }}><span>{promo.label} (−{promo.percent}%)</span><strong style={{ color: '#e10600' }}>−{formatPrice(promo.discount)}</strong></div>}{promo.freeShippingBogota && <div className="subtotal-row" style={{ marginTop: 8 }}><span>Envío</span><strong>GRATIS en Bogotá</strong></div>}{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)' }}><span>Total</span><strong>{formatPrice(promo.total)}</strong></div>}<p>{promo.shippingNote}</p>
+            <form className="checkout-form" onSubmit={submitOrder}>
+              <div className="checkout-intro"><h3>DATOS PARA TU ENTREGA</h3><p>Completa tus datos para registrar tu pedido y coordinar el envío de tus prendas.</p></div>
+              <section className="checkout-section" aria-labelledby="personal-info-title">
+                <h4 id="personal-info-title">Información personal</h4>
+                <div className="checkout-fields">
+                  <label className="checkout-field">Nombre completo *<input required autoComplete="name" value={buyer.name} onChange={(e) => updateBuyer('name', e.target.value)} maxLength={120} placeholder="Tu nombre y apellidos" /></label>
+                  <label className="checkout-field">Celular / WhatsApp *<input required type="tel" autoComplete="tel" value={buyer.phone} onChange={(e) => updateBuyer('phone', e.target.value)} maxLength={30} placeholder="300 000 0000" /></label>
+                  <label className="checkout-field">Correo electrónico (Opcional)<input type="email" autoComplete="email" value={buyer.email} onChange={(e) => updateBuyer('email', e.target.value)} maxLength={160} placeholder="tunombre@correo.com" /></label>
+                </div>
+              </section>
+              <section className="checkout-section" aria-labelledby="delivery-address-title">
+                <h4 id="delivery-address-title">Dirección de entrega</h4>
+                <div className="checkout-fields">
+                  <label className="checkout-field">Ciudad *<input required autoComplete="address-level2" value={buyer.city} onChange={(e) => updateBuyer('city', e.target.value)} maxLength={120} placeholder="Bogotá" /></label>
+                  <label className="checkout-field">Dirección completa *<input required autoComplete="street-address" value={buyer.address} onChange={(e) => updateBuyer('address', e.target.value)} maxLength={200} placeholder="Ej. Calle 123 # 45-67" /></label>
+                  <label className="checkout-field">Barrio *<input required autoComplete="address-level3" value={buyer.neighborhood} onChange={(e) => updateBuyer('neighborhood', e.target.value)} maxLength={120} placeholder="Nombre del barrio" /></label>
+                  <label className="checkout-field">Casa, apartamento, torre o conjunto *<input required value={buyer.addressDetails} onChange={(e) => updateBuyer('addressDetails', e.target.value)} maxLength={160} placeholder="Torre 2, apartamento 304, casa..." /></label>
+                  <label className="checkout-field">Indicaciones adicionales *<textarea required value={buyer.deliveryNotes} onChange={(e) => updateBuyer('deliveryNotes', e.target.value)} maxLength={300} rows={3} placeholder="Portería, referencias para llegar..." /></label>
+                </div>
+              </section>
+              {checkoutError && <p role="alert" className="checkout-error">{checkoutError}</p>}
+              <p className="checkout-privacy">Usaremos estos datos para registrar tu pedido, coordinar la entrega y contactarte por WhatsApp.</p>
+              <button className="button button-dark full-width" type="submit" disabled={submitting}>{submitting ? 'REGISTRANDO PEDIDO…' : 'FINALIZAR COMPRA'} <span>→</span></button>
+            </form>
+            <button className="text-link continue-link" onClick={() => setOpen(false)}>CONTINUAR COMPRANDO</button>
+          </div>
+        </div>
       </>}
     </aside>
   </div>

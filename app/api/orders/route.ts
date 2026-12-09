@@ -22,8 +22,8 @@ type Buyer = {
   city: string
   address: string
   neighborhood: string
-  addressDetails?: string
-  deliveryNotes?: string
+  addressDetails: string
+  deliveryNotes: string
   email?: string
 }
 
@@ -61,7 +61,9 @@ export async function POST(request: NextRequest) {
       !buyer.phone ||
       !buyer.city ||
       !buyer.address ||
-      !buyer.neighborhood
+      !buyer.neighborhood ||
+      !buyer.addressDetails ||
+      !buyer.deliveryNotes
     ) {
       return NextResponse.json(
         { error: 'Completa todos los campos obligatorios de entrega.' },

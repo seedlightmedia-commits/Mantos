@@ -160,8 +160,8 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'sus-nombres',
-    name: 'Camisa — Sus nombres',
+    id: 'Names',
+    name: 'Camisa — Names',
     men: {
       front: 'nombresfrentehombre.webp',
       back: 'nombresespaldahombre.webp',

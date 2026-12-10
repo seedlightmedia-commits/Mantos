@@ -34,7 +34,7 @@ const PRICES = {
     hoodie: 189000, // hoodies de hombre
   },
   women: {
-    shirt: 79900, // camisas de mujer
+    shirt: 89900, // camisas de mujer
     hoodie: 189000, // hoodies de mujer
   },
   jacket1: 189000, // Chaqueta Denim 01
@@ -196,7 +196,7 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'metanoia',
+    id: 'MetanoiaArena',
     name: 'Camisa — Metanoia Arena',
     men: {
       front: 'metanoiafrentebeige.webp',

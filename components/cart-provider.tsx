@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Product } from '@/data/products'
 import { getActiveOffer, getPromo, tierText } from '@/lib/promo'
+import { aplicarCodigo } from '@/lib/codigos'
 
 type CartLine = { key: string; product: Product; size: string; quantity: number }
 type CartContextValue = { lines: CartLine[]; count: number; subtotal: number; add: (product: Product, size: string, quantity: number) => void; remove: (key: string) => void; update: (key: string, quantity: number) => void; open: boolean; setOpen: (open: boolean) => void }
@@ -93,6 +94,8 @@ function CartDrawer() {
     addressDetails: '',
     deliveryNotes: '',
   })
+  const [promoCode, setPromoCode] = useState('')
+  const codigo = aplicarCodigo(promo.total, promoCode)
   const [submitting, setSubmitting] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
   useEffect(() => {
@@ -114,7 +117,7 @@ function CartDrawer() {
     try {
       const response = await fetch('/api/orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ buyer, lines: lines.map((line) => ({ productId: line.product.id, size: line.size, quantity: line.quantity })) }),
+        body: JSON.stringify({ buyer, promoCode, lines: lines.map((line) => ({ productId: line.product.id, size: line.size, quantity: line.quantity })) }),
       })
       const result = await response.json()
       if (!response.ok || !result.ok || !result.whatsappUrl) throw new Error(result.error || 'No pudimos registrar tu pedido.')
@@ -136,7 +139,8 @@ function CartDrawer() {
             <div className="cart-line-info"><h3>{line.product.name}</h3><p>Talla {line.size}</p><div className="cart-quantity"><button aria-label="Disminuir cantidad" onClick={() => update(line.key, line.quantity - 1)}>−</button><span>{line.quantity}</span><button aria-label="Aumentar cantidad" onClick={() => update(line.key, line.quantity + 1)}>+</button></div></div>
             <div className="cart-line-price"><span>{formatPrice(line.product.price * line.quantity)}</span><button className="remove-link" onClick={() => remove(line.key)}>Eliminar</button></div>
           </article>)}</div>
-          <div className="cart-bottom"><div className="subtotal-row"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8 }}><span>{promo.label} (−{promo.percent}%)</span><strong style={{ color: '#e10600' }}>−{formatPrice(promo.discount)}</strong></div>}{promo.freeShippingBogota && <div className="subtotal-row" style={{ marginTop: 8 }}><span>Envío</span><strong>GRATIS en Bogotá</strong></div>}{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)' }}><span>Total</span><strong>{formatPrice(promo.total)}</strong></div>}<p>{promo.shippingNote}</p>
+          <div className="cart-bottom"><div className="subtotal-row"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>{promo.discount > 0 && <div className="subtotal-row" style={{ marginTop: 8 }}><span>{promo.label} (−{promo.percent}%)</span><strong style={{ color: '#e10600' }}>−{formatPrice(promo.discount)}</strong></div>}{promo.freeShippingBogota && <div className="subtotal-row" style={{ marginTop: 8 }}><span>Envío</span><strong>GRATIS en Bogotá</strong></div>}{codigo.descuento > 0 && <div className="subtotal-row" style={{ marginTop: 8 }}><span>Código {codigo.codigo} (−{codigo.porcentaje}%)</span><strong style={{ color: '#e10600' }}>−{formatPrice(codigo.descuento)}</strong></div>}{(promo.discount > 0 || codigo.descuento > 0) && <div className="subtotal-row" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--line)' }}><span>Total</span><strong>{formatPrice(codigo.total)}</strong></div>}
+            <div className="checkout-fields" style={{ margin: '14px 0' }}><label className="checkout-field">Código promocional<input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} maxLength={30} placeholder="Escribe tu código" autoComplete="off" /></label>{promoCode.trim() && <p role="status" style={{ margin: 0, fontSize: 12 }}>{codigo.codigo ? '✓ Código aplicado' : 'Código no válido'}</p>}</div><p>{promo.shippingNote}</p>
             <form className="checkout-form" onSubmit={submitOrder}>
               <div className="checkout-intro"><h3>DATOS PARA TU ENTREGA</h3><p>Completa tus datos para registrar tu pedido y coordinar el envío de tus prendas.</p></div>
               <section className="checkout-section" aria-labelledby="personal-info-title">

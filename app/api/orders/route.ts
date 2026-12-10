@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import { products, formatPrice } from '@/data/products'
 import { getPromo } from '@/lib/promo'
+import { aplicarCodigo, limpiarCodigo } from '@/lib/codigos'
 
 export const runtime = 'nodejs'
 
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json() as {
       buyer?: Buyer
       lines?: IncomingLine[]
+      promoCode?: string
     }
 
     const buyer = {
@@ -118,6 +120,13 @@ export async function POST(request: NextRequest) {
     // El descuento se calcula en el servidor, no se recibe del navegador.
     const promo = getPromo(units, subtotal)
 
+    const codigo = aplicarCodigo(promo.total, body.promoCode)
+    if (limpiarCodigo(body.promoCode) && !codigo.codigo) {
+      return NextResponse.json({ error: 'El código promocional no es válido.' }, { status: 400 })
+    }
+    const discount = promo.discount + codigo.descuento
+    const total = codigo.total
+
     const orderId = `MAN-${new Date()
       .toISOString()
       .slice(0, 10)
@@ -135,8 +144,9 @@ export async function POST(request: NextRequest) {
         lines,
         units,
         subtotal,
-        discount: promo.discount,
-        total: promo.total,
+        discount,
+        total,
+        promoCode: codigo.codigo,
         status: 'PENDIENTE',
         eventId,
       },
@@ -206,8 +216,9 @@ Subtotal: ${formatPrice(line.lineTotal)}`
       '',
       `Prendas: ${units}`,
       `Subtotal: ${formatPrice(subtotal)}`,
-      `Descuento: ${formatPrice(promo.discount)}`,
-      `Total a pagar: ${formatPrice(promo.total)}`,
+      `Descuento: ${formatPrice(discount)}`,
+      ...(codigo.codigo ? [`Código promocional: ${codigo.codigo}`] : []),
+      `Total a pagar: ${formatPrice(total)}`,
       '',
       'DATOS DEL CLIENTE',
       `Nombre: ${buyer.name}`,
@@ -232,8 +243,8 @@ Subtotal: ${formatPrice(line.lineTotal)}`
       totals: {
         units,
         subtotal,
-        discount: promo.discount,
-        total: promo.total,
+        discount,
+        total,
       },
     })
 

@@ -129,9 +129,9 @@ const designs: Design[] = [
     men: {
       front: 'metanioafrentehombre.webp',
       back: 'metanoiaespaldablanco.webp',
-      extras: ['metanoiafrentebeige.webp', 'metanoiaespaldahombre.webp','metanoiaextra.webp'],
-      detailPhoto: 'metanoiadetalleespalda.webp',   // ← foto DETALLE de esta prenda
-      materialPhoto: 'metanoiamaterialbeige.webp',  // ← foto MATERIAL de esta prenda
+      extras: ['metanoiaextra.webp'],
+      detailPhoto: 'metanoiaextrablanco.webp',   // ← foto DETALLE de esta prenda
+      materialPhoto: 'metanoiamaterialblanco.webp',  // ← foto MATERIAL de esta prenda
       price: PRICES.men.shirt,
       description: 'No te conformes. Transfórmate. Inspirado en Romanos 12:2 y en el significado de Metanoia: una transformación profunda de la mente y el corazón. El cerebro representa ese cambio interior, una invitación a romper con los patrones del mundo y permitir que Dios transforme nuestra manera de pensar y vivir.',
       garment: 'Camisa Oversized manga corta',
@@ -139,7 +139,7 @@ const designs: Design[] = [
       weight: '250 GSM',
       fit: 'Oversized',
       neck: 'Cuello redondo acanalado',
-      color: 'Arena / Vainilla',
+      color: 'Marfil',
       details: ['M','L'],
     },
     women: {
@@ -196,22 +196,22 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'exodo',
-    name: 'Camisa — Exodo',
+    id: 'metanoia',
+    name: 'Camisa — Metanoia Arena',
     men: {
-      front: 'Exodofrentehombre.png',
-      back: 'Exodoespaldahombre.png',
-      extras: [],
-      detailPhoto: 'Exododetallesaco.png',     // ← foto DETALLE de esta prenda
-      materialPhoto: 'Exododetallesaco.png',  // ← foto MATERIAL de esta prenda
+      front: 'metanoiafrentebeige.webp',
+      back: 'metanoiaespaldahombre.webp',
+      extras: ['metanoiaextraarena.webp'],
+      detailPhoto: 'metanoiadetalleespalda.webp',     // ← foto DETALLE de esta prenda
+      materialPhoto: 'metanoiamaterialbeige.webp',  // ← foto MATERIAL de esta prenda
       price: PRICES.men.shirt,
-      description: 'SOLO TU PRESENCIA. no hay destino, promesa ni camino que valga más que Su presencia. La paloma representa esa presencia que nos acompaña y nos transforma. Porque lo que nos distingue no es lo que llevamos, sino Aquel que camina con nosotros.',
+      description: 'No te conformes. Transfórmate. Inspirado en Romanos 12:2 y en el significado de Metanoia: una transformación profunda de la mente y el corazón. El cerebro representa ese cambio interior, una invitación a romper con los patrones del mundo y permitir que Dios transforme nuestra manera de pensar y vivir.',
       garment: 'Camiseta manga corta',
       material: '100% algodón',
       weight: '250 GSM',
       fit: 'Oversized / relaxed fit',
       neck: 'Cuello redondo acanalado',
-      color: 'Vainilla / negro',
+      color: 'Arena',
       details: ['XL','L','M'],
     },
     women: {
@@ -223,11 +223,11 @@ const designs: Design[] = [
       price: PRICES.women.shirt,
       description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
       garment: 'Camiseta manga corta',
-      material: '100% algodón',
+      material: '100% algodón', 
       weight: '250 GSM',
       fit: 'Oversized / relaxed fit',
       neck: 'Cuello redondo acanalado',
-      color: 'Beige / Marfil',
+      color: 'Arena',
       details: ['L','M'],
     },
   },

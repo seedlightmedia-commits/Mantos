@@ -1,7 +1,12 @@
 // CÓDIGOS PROMOCIONALES DE INFLUENCERS
 // Para agregar uno, copia una línea: CODIGO (en MAYÚSCULAS, sin espacios): porcentaje.
 export const CODIGOS: Record<string, number> = {
-  PRUEBA10: 10, // cámbialo por el código real
+  TEY: 10, 
+  Tey: 10,
+  tey: 10,
+  Susi:10,
+  SUSI:10,
+  susi:10, // cámbialo por el código real
 }
 
 export const limpiarCodigo = (texto: unknown) =>

@@ -1,9 +1,28 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react'
-import type { Product } from '@/data/products'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from 'react'
+
+import type { Product } from "@/data/products"
+import { formatPrice } from "@/data/products"
 import { getActiveOffer, getPromo, tierText } from '@/lib/promo'
-import { aplicarCodigo } from '@/lib/codigos'
+import { aplicarCodigo } from "@/lib/codigos"
+
+declare global {
+  interface Window {
+    fbq?: (
+      command: string,
+      eventName: string,
+      params?: Record<string, unknown>
+    ) => void
+  }
+}
 
 type CartLine = { key: string; product: Product; size: string; quantity: number }
 type CartContextValue = { lines: CartLine[]; count: number; subtotal: number; add: (product: Product, size: string, quantity: number) => void; remove: (key: string) => void; update: (key: string, quantity: number) => void; open: boolean; setOpen: (open: boolean) => void }
@@ -19,18 +38,57 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setReady(true)
   }, [])
   useEffect(() => { if (ready) window.localStorage.setItem('mantos-cart', JSON.stringify(lines)) }, [lines, ready])
-  const value = useMemo<CartContextValue>(() => ({
-    lines, open, setOpen,
-    count: lines.reduce((total, line) => total + line.quantity, 0),
-    subtotal: lines.reduce((total, line) => total + line.product.price * line.quantity, 0),
-    add: (product, size, quantity) => setLines((current) => {
-      const key = `${product.id}-${size}`
+const value = useMemo<CartContextValue>(() => ({
+  lines,
+  open,
+  setOpen,
+  count: lines.reduce((total, line) => total + line.quantity, 0),
+  subtotal: lines.reduce((total, line) => total + line.product.price * line.quantity, 0),
+
+  add: (product: Product, size: string, quantity: number) => {
+    if (typeof window !== "undefined" && window.fbq) {
+      window.fbq("track", "AddToCart", {
+        content_ids: [String(product.id)],
+        content_name: product.name,
+        content_type: "product",
+        contents: [
+          {
+            id: String(product.id),
+            quantity,
+            item_price: product.price,
+          },
+        ],
+        value: product.price * quantity,
+        currency: "COP",
+      })
+    }
+
+    setLines((current) => {
+      const key = "${product.id}-${size}"
       const existing = current.find((line) => line.key === key)
-      return existing ? current.map((line) => line.key === key ? { ...line, quantity: line.quantity + quantity } : line) : [...current, { key, product, size, quantity }]
-    }),
-    remove: (key) => setLines((current) => current.filter((line) => line.key !== key)),
-    update: (key, quantity) => setLines((current) => current.map((line) => line.key === key ? { ...line, quantity: Math.max(1, quantity) } : line)),
-  }), [lines, open])
+
+      return existing
+        ? current.map((line) =>
+            line.key === key
+              ? { ...line, quantity: line.quantity + quantity }
+              : line
+          )
+        : [...current, { key, product, size, quantity }]
+    })
+  },
+
+  remove: (key: string) =>
+    setLines((current) => current.filter((line) => line.key !== key)),
+
+  update: (key: string, quantity: number) =>
+    setLines((current) =>
+      current.map((line) =>
+        line.key === key
+          ? { ...line, quantity: Math.max(1, quantity) }
+          : line
+      )
+    ),
+}), [lines, open])
   return <CartContext.Provider value={value}>{children}<CartDrawer /></CartContext.Provider>
 }
 
@@ -172,5 +230,3 @@ function CartDrawer() {
     </aside>
   </div>
 }
-
-import { formatPrice } from '@/data/products'

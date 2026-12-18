@@ -1,4 +1,3 @@
-
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
 import type { Metadata, Viewport } from 'next'
@@ -22,7 +21,7 @@ export const viewport: Viewport = {
 }
 
 const WHATSAPP_URL = 'https://wa.me/573114769412'
-const META_PIXEL_ID = '1644592423792233'
+const META_PIXEL_ID = '2211521416128733'
 
 function Footer() {
   return (
@@ -92,7 +91,7 @@ export default function RootLayout({
             height="1"
             width="1"
             style={{ display: 'none' }}
-            src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            src={"https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=12"}
             alt=""
           />
         </noscript>

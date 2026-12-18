@@ -171,6 +171,14 @@ function CartDrawer() {
     event.preventDefault()
     if (submitting || lines.length === 0) return
     setSubmitting(true)
+    if (typeof window !== "undefined" && window.fbq) {
+  window.fbq("track", "InitiateCheckout", {
+    value: subtotal,
+    currency: "COP",
+    content_type: "product",
+    num_items: count,
+  })
+}
     setCheckoutError('')
     try {
       const response = await fetch('/api/orders', {

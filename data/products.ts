@@ -195,6 +195,48 @@ const designs: Design[] = [
       details: ['M','L'],
     },
   },
+
+///////////////
+
+  {
+    id: 'Gracia',
+    name: 'Camisa — Gracia',
+    men: {
+      front: 'Graciafrente.webp',
+      back: 'Graciaespalda.webp',
+      extras: [],
+      detailPhoto: 'Graciadetelle.webp',     // ← foto DETALLE de esta prenda
+      //materialPhoto: 'Graciadetalle.webp',  // ← foto MATERIAL de esta prenda
+      price: PRICES.men.shirt,
+      description: 'No te conformes. Transfórmate. Inspirado en Romanos 12:2 y en el significado de Metanoia: una transformación profunda de la mente y el corazón. El cerebro representa ese cambio interior, una invitación a romper con los patrones del mundo y permitir que Dios transforme nuestra manera de pensar y vivir.',
+      garment: 'Camiseta manga corta',
+      material: '100% algodón',
+      weight: '250 GSM',
+      fit: 'Oversized',
+      neck: 'Cuello redondo acanalado',
+      color: 'Amarillo mantequilla',
+      details: ['XL','L','M'],
+    },
+    women: {
+      front: 'Sumafrente.webp',
+      back: 'Sumaespalda.webp',
+      extras: [],
+      detailPhoto: 'Sumadetalle.webp',     // ← foto DETALLE de esta prenda
+      materialPhoto: 'Sumamaterial.webp',  // ← foto MATERIAL de esta prenda
+      price: PRICES.women.shirt,
+      description: 'Una revelación de su carácter. Cada nombre revela una faceta de su grandeza. De Génesis a Yeshua, un recorrido por las Escrituras que nos recuerda que, detrás de cada nombre, hay una promesa, un carácter y un Dios eterno.',
+      garment: 'Camiseta manga corta',
+      material: '100% algodón', 
+      weight: '250 GSM',
+      fit: 'Crop Top',
+      neck: 'Cuello redondo acanalado',
+      color: 'Arena',
+      details: ['L','M'],
+    },
+  },
+/////
+
+
   {
     id: 'MetanoiaArena',
     name: 'Camisa — Metanoia Arena',
@@ -268,12 +310,12 @@ const designs: Design[] = [
     },
   },
   {
-    id: 'exodo-hoodie-negro',
+    id: 'Exodo-hoodie-negro',
     name: 'Hoodie negro — Exodo',
     men: {
-      front: 'Hoodienegrofrente.webp',
-      back: 'Hoodienegroespalda.webp',
-      extras: ['Hoodienegrofrenteextra.webp','Hoodienegrofrenteextra1.webp'],
+      front: 'Hoodienegrofrentehombre.webp',
+      back: 'Hoodieespaldanegrohombre.webp',
+      extras: ['Hodienegroextrahombre.webp'],
       detailPhoto: 'Hoodienegroespalda.webp',     // ← foto DETALLE de esta prenda
       materialPhoto: 'Hoodienegrodetalles.webp',  // ← foto MATERIAL de esta prenda
       price: PRICES.men.hoodie,
